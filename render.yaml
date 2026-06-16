@@ -1,0 +1,44 @@
+# render.yaml — Render Blueprint for the Dream Support backend.
+#
+# Usage:
+#   1. Push this repository to GitHub.
+#   2. In Render, click "New" → "Blueprint" and select this repo.
+#   3. Render reads this file, provisions the web service, and prompts you
+#      to fill in the env vars marked `sync: false` below.
+#
+# The service uses Render's native Java buildpack (no Dockerfile needed):
+#   - Build  → mvn clean package -DskipTests
+#   - Start  → java -jar target/dream-support-backend-1.0-SNAPSHOT.jar
+#
+# Free tier caveats:
+#   - The instance sleeps after 15 minutes of no traffic (~30 s cold start).
+#   - The filesystem is ephemeral — uploaded sponsor templates are wiped on
+#     every redeploy. Acceptable for demo, not for production.
+
+services:
+  - type: web
+    name: dream-support-backend
+    runtime: java
+    plan: free
+    region: singapore           # Closest free region for Taiwan; change as needed
+    branch: main
+    buildCommand: mvn clean package -DskipTests
+    startCommand: java -jar $(ls target/*.jar | head -n1)
+    healthCheckPath: /actuator/health   # Spring Boot exposes this once actuator
+                                        # is enabled; safe to leave even without.
+    envVars:
+      - key: JWT_SECRET
+        sync: false             # Fill in via the Render dashboard
+      - key: DB_URL
+        sync: false             # Supabase JDBC URL (Settings → Database)
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false             # Your Firebase Hosting URL, e.g.
+                                # https://dream-support-5fffd.web.app
+      - key: APP_TEMPLATES_DIR
+        value: /opt/render/project/templates
+      - key: JAVA_OPTS
+        value: -Xmx400m         # Free tier has 512 MB; leave headroom for OS

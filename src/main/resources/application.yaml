@@ -1,0 +1,94 @@
+server:
+  # Render injects PORT; locally we fall back to 8081 so dev workflows are
+  # unchanged. The frontend's VITE_API_BASE_URL must match this for local dev.
+  port: ${PORT:8081}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+spring:
+  datasource:
+    # Production deployments must set DB_URL / DB_USERNAME / DB_PASSWORD via env.
+    # The defaults below are only suitable for local development.
+    # For Supabase, paste the "Direct connection" URI from Settings → Database
+    # and append ?sslmode=require (or use the pooler URI for serverless hosts).
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/postgres3}
+    username: ${DB_USERNAME:postgres3}
+    password: ${DB_PASSWORD:postgres3}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # Supabase free tier allows ~60 connections total; keep our share modest.
+      maximum-pool-size: ${DB_POOL_MAX:5}
+      minimum-idle: 1
+      connection-timeout: 10000
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  flyway:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/postgres3}
+    user: ${DB_USERNAME:postgres3}
+    password: ${DB_PASSWORD:postgres3}
+    default-schema: public
+    locations: classpath:db/migration
+    sql-migration-prefix: V
+    sql-migration-separator: __
+    sql-migration-suffixes: sql
+    table: flyway_schema_history
+    baseline-on-migrate: true
+    # baseline-version: 0 means Flyway applies every migration on a fresh
+    # database, including V1.0.0.11 (which creates case_entity). Existing
+    # dev databases that already have a flyway_schema_history row will
+    # ignore this value.
+    baseline-version: 0
+    out-of-order: true
+    validate-on-migrate: true
+    encoding: UTF-8
+    enabled: true
+    clean-disabled: true
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+# ----------------------------------------------------------------------------
+# Security / JWT
+# ----------------------------------------------------------------------------
+security:
+  jwt:
+    # MUST be set via the JWT_SECRET env var in any non-dev environment. The
+    # dev default below is intentionally long enough to satisfy the 32-byte
+    # minimum but is published in source — rotate it for staging / prod.
+    # Generate one with:  openssl rand -base64 48
+    secret: ${JWT_SECRET:DREAM_SUPPORT_DEV_SECRET_PLEASE_ROTATE_BEFORE_PRODUCTION_USE}
+    # Token lifetime in seconds. 36000 = 10h, matching the previous client UX.
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:36000}
+  cors:
+    # Comma-separated list of allowed Origin values.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+# ----------------------------------------------------------------------------
+# Application-specific
+# ----------------------------------------------------------------------------
+app:
+  templates:
+    # Filesystem directory used for sponsor application .docx templates.
+    # Defaults to ./templates relative to the JVM working directory; override
+    # with APP_TEMPLATES_DIR on hosted environments that mount a persistent
+    # volume. On Render/Fly.io free tiers the filesystem is ephemeral —
+    # uploaded templates are lost on every redeploy.
+    dir: ${APP_TEMPLATES_DIR:./templates}
