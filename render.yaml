@@ -6,9 +6,10 @@
 #   3. Render reads this file, provisions the web service, and prompts you
 #      to fill in the env vars marked `sync: false` below.
 #
-# The service uses Render's native Java buildpack (no Dockerfile needed):
-#   - Build  → mvn clean package -DskipTests
-#   - Start  → java -jar target/dream-support-backend-1.0-SNAPSHOT.jar
+# Build/run is handled by the Dockerfile next to this file (multi-stage:
+# Maven build → JRE-only runtime image). Render's Blueprint spec doesn't
+# accept `runtime: java` so we use Docker, which is the most reliable path
+# for Spring Boot on Render's free tier.
 #
 # Free tier caveats:
 #   - The instance sleeps after 15 minutes of no traffic (~30 s cold start).
@@ -18,12 +19,11 @@
 services:
   - type: web
     name: dream-support-backend
-    runtime: java
+    runtime: docker
     plan: free
     region: singapore           # Closest free region for Taiwan; change as needed
     branch: main
-    buildCommand: mvn clean package -DskipTests
-    startCommand: java -jar $(ls target/*.jar | head -n1)
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /actuator/health   # Spring Boot exposes this once actuator
                                         # is enabled; safe to leave even without.
     envVars:
