@@ -24,8 +24,9 @@ services:
     region: singapore           # Closest free region for Taiwan; change as needed
     branch: main
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /actuator/health   # Spring Boot exposes this once actuator
-                                        # is enabled; safe to leave even without.
+    # No healthCheckPath set — Render falls back to a TCP check on the port,
+    # which is enough for the demo. If you later add spring-boot-starter-actuator
+    # to pom.xml, you can set this to /actuator/health for proper readiness.
     envVars:
       - key: JWT_SECRET
         sync: false             # Fill in via the Render dashboard
