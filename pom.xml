@@ -50,6 +50,17 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
+        <!--
+            Actuator: exposes /actuator/health with a built-in DataSource
+            health indicator, so hitting the endpoint validates the Postgres
+            connection each time. Used by Render's health check and by an
+            external UptimeRobot pinger that keeps Render / Supabase awake.
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
         <!-- JWT: modern jjwt split into api / impl / jackson modules -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

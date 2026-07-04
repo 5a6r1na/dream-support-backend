@@ -24,9 +24,10 @@ services:
     region: singapore           # Closest free region for Taiwan; change as needed
     branch: main
     dockerfilePath: ./Dockerfile
-    # No healthCheckPath set — Render falls back to a TCP check on the port,
-    # which is enough for the demo. If you later add spring-boot-starter-actuator
-    # to pom.xml, you can set this to /actuator/health for proper readiness.
+    # Actuator is on the classpath now; hitting /actuator/health also runs
+    # the DataSource health indicator, so a successful check means the whole
+    # Render → Supabase path is alive.
+    healthCheckPath: /actuator/health
     envVars:
       - key: JWT_SECRET
         sync: false             # Fill in via the Render dashboard

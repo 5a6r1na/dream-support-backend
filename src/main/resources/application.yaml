@@ -82,6 +82,24 @@ security:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
 
 # ----------------------------------------------------------------------------
+# Actuator (health check only)
+# ----------------------------------------------------------------------------
+management:
+  endpoints:
+    web:
+      exposure:
+        # Only expose /actuator/health. Never /actuator/env, /actuator/beans,
+        # etc. — those would leak configuration and internals.
+        include: health
+  endpoint:
+    health:
+      # UP / DOWN only; no per-indicator details in the response body. The
+      # underlying DB check still runs on every hit, so this endpoint doubles
+      # as a keep-alive that touches Supabase.
+      show-details: never
+      show-components: never
+
+# ----------------------------------------------------------------------------
 # Application-specific
 # ----------------------------------------------------------------------------
 app:
